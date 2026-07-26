@@ -39,25 +39,8 @@ from transformers import AutoTokenizer
 from vllm import LLM, SamplingParams
 
 
-model = os.environ["MODEL_NAME"]
-tokenizer = AutoTokenizer.from_pretrained(model)
-llm = LLM(
-    model=model,
-    max_model_len=int(os.getenv("MAX_MODEL_LEN", "200000")),
-    max_num_seqs=int(os.getenv("MAX_NUM_SEQS", "4")),
-    max_num_batched_tokens=int(os.getenv("MAX_NUM_BATCHED_TOKENS", "4096")),
-    gpu_memory_utilization=float(os.getenv("GPU_MEMORY_UTILIZATION", "0.86")),
-    tensor_parallel_size=1,
-    moe_backend=os.getenv("MOE_BACKEND", "flashinfer_cutlass"),
-    attention_backend=os.getenv("ATTENTION_BACKEND", "TRITON_ATTN"),
-    compilation_config=json.loads(os.getenv("COMPILATION_CONFIG", "{}")),
-    override_generation_config=json.loads(
-        os.getenv(
-            "OVERRIDE_GENERATION_CONFIG",
-            '{"temperature":0.7,"top_p":0.95}',
-        )
-    ),
-)
+tokenizer = None
+llm = None
 
 
 def handler(job):
@@ -92,4 +75,24 @@ def handler(job):
     }
 
 
-runpod.serverless.start({"handler": handler})
+if __name__ == "__main__":
+    model = os.environ["MODEL_NAME"]
+    tokenizer = AutoTokenizer.from_pretrained(model)
+    llm = LLM(
+        model=model,
+        max_model_len=int(os.getenv("MAX_MODEL_LEN", "200000")),
+        max_num_seqs=int(os.getenv("MAX_NUM_SEQS", "4")),
+        max_num_batched_tokens=int(os.getenv("MAX_NUM_BATCHED_TOKENS", "4096")),
+        gpu_memory_utilization=float(os.getenv("GPU_MEMORY_UTILIZATION", "0.86")),
+        tensor_parallel_size=1,
+        moe_backend=os.getenv("MOE_BACKEND", "flashinfer_cutlass"),
+        attention_backend=os.getenv("ATTENTION_BACKEND", "TRITON_ATTN"),
+        compilation_config=json.loads(os.getenv("COMPILATION_CONFIG", "{}")),
+        override_generation_config=json.loads(
+            os.getenv(
+                "OVERRIDE_GENERATION_CONFIG",
+                '{"temperature":0.7,"top_p":0.95}',
+            )
+        ),
+    )
+    runpod.serverless.start({"handler": handler})
