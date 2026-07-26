@@ -17,7 +17,11 @@ USER root
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends build-essential ninja-build python3-dev \
-    && rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/* \
+    && for header in \
+       /usr/local/lib/python3.12/dist-packages/nvidia/cu13/include/cusparse*.h \
+       /usr/local/lib/python3.12/dist-packages/nvidia/cu13/include/cusolver*.h; \
+       do ln -sf "$header" "/usr/local/cuda/include/$(basename "$header")"; done
 
 ADD --checksum=sha256:87cf1ed1abad0fd2eb84744418e6a2ea3ec09a874552c1a3e0f226eac03cb8f9 \
     https://huggingface.co/0xSero/Laguna-S-2.1-Hybrid-2.75bpw/resolve/main/runtime/vendor/exllamav3-c5d9c657966ffeeaa9353f0cc899f18629da4a13.tar.gz \
