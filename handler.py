@@ -15,7 +15,7 @@ def sampling_options(payload):
         "top_p",
     }
     options = {name: payload[name] for name in names if name in payload}
-    options.setdefault("max_tokens", 256)
+    options.setdefault("max_tokens", 2048)
     options.setdefault("temperature", 0.7)
     options.setdefault("top_p", 0.95)
     return options
@@ -23,7 +23,7 @@ def sampling_options(payload):
 
 if os.getenv("SELF_TEST"):
     assert sampling_options({}) == {
-        "max_tokens": 256,
+        "max_tokens": 2048,
         "temperature": 0.7,
         "top_p": 0.95,
     }
@@ -45,22 +45,32 @@ llm = None
 
 def handler(job):
     payload = job.get("input", {})
-    prompt = payload.get("prompt")
-    if prompt is None and "messages" in payload:
-        template_options = payload.get("chat_template_kwargs", {})
-        if "tools" in payload:
-            template_options = {**template_options, "tools": payload["tools"]}
-        prompt = tokenizer.apply_chat_template(
-            payload["messages"],
-            tokenize=False,
-            add_generation_prompt=True,
-            **template_options,
-        )
-    if not isinstance(prompt, str) or not prompt:
+    messages = payload.get("messages")
+    if messages is None:
+        prompt = payload.get("prompt")
+        messages = [{"role": "user", "content": prompt}]
+    if (
+        not isinstance(messages, list)
+        or not messages
+        or not isinstance(messages[-1], dict)
+        or not isinstance(messages[-1].get("content"), str)
+        or not messages[-1]["content"]
+    ):
         raise ValueError("input requires non-empty prompt or messages")
+    template_options = payload.get("chat_template_kwargs", {})
+    if "tools" in payload:
+        template_options = {**template_options, "tools": payload["tools"]}
+    prompt = tokenizer.apply_chat_template(
+        messages,
+        tokenize=False,
+        add_generation_prompt=True,
+        **template_options,
+    )
 
     result = llm.generate(
-        [prompt], SamplingParams(**sampling_options(payload)), use_tqdm=False
+        [{"prompt_token_ids": tokenizer.encode(prompt)}],
+        SamplingParams(**sampling_options(payload)),
+        use_tqdm=False,
     )[0]
     choices = [
         {"text": output.text, "finish_reason": output.finish_reason}
@@ -77,7 +87,7 @@ def handler(job):
 
 if __name__ == "__main__":
     model = os.environ["MODEL_NAME"]
-    tokenizer = AutoTokenizer.from_pretrained(model)
+    tokenizer = AutoTokenizer.from_pretrained(model, fix_mistral_regex=True)
     llm = LLM(
         model=model,
         max_model_len=int(os.getenv("MAX_MODEL_LEN", "200000")),
