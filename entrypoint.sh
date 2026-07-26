@@ -4,8 +4,9 @@ set -euo pipefail
 MODEL_ID="${MODEL_ID:-0xSero/Laguna-S-2.1-Hybrid-2.75bpw}"
 MODEL_DIR="${MODEL_DIR:-/runpod-volume/laguna-s-2.1-hybrid-2.75bpw}"
 
-if [[ ! -s "$MODEL_DIR/config.json" ]]; then
-  hf download "$MODEL_ID" --local-dir "$MODEL_DIR"
+if [[ ! -s "$MODEL_DIR/.download-complete" ]]; then
+  LAGUNA_HYBRID_TIER= hf download "$MODEL_ID" --local-dir "$MODEL_DIR"
+  touch "$MODEL_DIR/.download-complete"
 fi
 
 export LAGUNA_HYBRID_MODEL_DIR="$MODEL_DIR"
