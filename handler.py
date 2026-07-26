@@ -31,7 +31,10 @@ if os.getenv("SELF_TEST"):
     raise SystemExit
 
 
+hybrid_tier = os.environ.pop("LAGUNA_HYBRID_TIER", None)
 import runpod
+if hybrid_tier is not None:
+    os.environ["LAGUNA_HYBRID_TIER"] = hybrid_tier
 from transformers import AutoTokenizer
 from vllm import LLM, SamplingParams
 
