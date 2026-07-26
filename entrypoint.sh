@@ -13,4 +13,4 @@ export LAGUNA_HYBRID_TAIL_DIR="$MODEL_DIR/hybrid/tails"
 export LAGUNA_HYBRID_TIER_MAP="$MODEL_DIR/hybrid/tier-map.json"
 export MODEL_NAME="$MODEL_DIR"
 
-exec /bin/bash /src/start.sh
+exec python3 /handler.py

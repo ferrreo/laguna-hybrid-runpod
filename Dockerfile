@@ -42,17 +42,13 @@ ADD --checksum=sha256:e57014d8236daed833f87e4eeb000de1ed53420ce52d2f145838d74f34
     https://huggingface.co/0xSero/Laguna-S-2.1-Hybrid-2.75bpw/resolve/main/runtime/sitecustomize.py \
     /usr/local/lib/python3.12/dist-packages/sitecustomize.py
 
-ADD --checksum=sha256:0a3669516bc6e70e7f73c79bd8a8f080e3d80a1daa29ef1e7a9772d8bdbc094b \
-    https://github.com/runpod-workers/worker-vllm/archive/76f345be0895c9747047a0ad58cf2c646b459a23.tar.gz \
-    /tmp/worker-vllm.tar.gz
-
-RUN tar -xzf /tmp/worker-vllm.tar.gz -C /tmp \
-    && cp -a /tmp/worker-vllm-76f345be0895c9747047a0ad58cf2c646b459a23/src /src \
-    && python3 -m pip install --no-cache-dir 'runpod~=1.11.0' python-dotenv \
-    && chmod 0755 /src/start.sh
+RUN truncate -s 0 /usr/local/lib/python3.12/dist-packages/exllamav3/__init__.py \
+    && LAGUNA_HYBRID_TIER= python3 -m pip install --no-cache-dir 'runpod~=1.11.0'
 
 COPY entrypoint.sh /entrypoint.sh
-RUN chmod 0755 /entrypoint.sh
+COPY handler.py /handler.py
+RUN chmod 0755 /entrypoint.sh \
+    && LAGUNA_HYBRID_TIER= SELF_TEST=1 python3 /handler.py
 
 EXPOSE 8000
 ENTRYPOINT ["/entrypoint.sh"]
