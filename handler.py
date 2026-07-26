@@ -48,7 +48,16 @@ def handler(job):
     messages = payload.get("messages")
     if messages is None:
         prompt = payload.get("prompt")
-        messages = [{"role": "user", "content": prompt}]
+        messages = [
+            {
+                "role": "system",
+                "content": (
+                    "Give a complete, direct final answer. "
+                    "Do not include private reasoning."
+                ),
+            },
+            {"role": "user", "content": prompt},
+        ]
     if (
         not isinstance(messages, list)
         or not messages
@@ -73,7 +82,10 @@ def handler(job):
         use_tqdm=False,
     )[0]
     choices = [
-        {"text": output.text, "finish_reason": output.finish_reason}
+        {
+            "text": output.text.partition("</think>")[2].lstrip() or output.text,
+            "finish_reason": output.finish_reason,
+        }
         for output in result.outputs
     ]
     return {
