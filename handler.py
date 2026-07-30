@@ -106,6 +106,7 @@ if __name__ == "__main__":
         max_num_seqs=int(os.getenv("MAX_NUM_SEQS", "4")),
         max_num_batched_tokens=int(os.getenv("MAX_NUM_BATCHED_TOKENS", "4096")),
         gpu_memory_utilization=float(os.getenv("GPU_MEMORY_UTILIZATION", "0.86")),
+        safetensors_load_strategy="prefetch",
         tensor_parallel_size=1,
         moe_backend=os.getenv("MOE_BACKEND", "flashinfer_cutlass"),
         attention_backend=os.getenv("ATTENTION_BACKEND", "TRITON_ATTN"),
