@@ -5,6 +5,7 @@ MODEL_ID="${MODEL_ID:-0xSero/Laguna-S-2.1-Hybrid-2.75bpw}"
 MODEL_DIR="${MODEL_DIR:-/runpod-volume/laguna-s-2.1-hybrid-2.75bpw}"
 
 if [[ ! -s "$MODEL_DIR/.download-complete" ]]; then
+  find "$MODEL_DIR/.cache/huggingface" -type f -name '*.lock' -delete 2>/dev/null || true
   LAGUNA_HYBRID_TIER= hf download "$MODEL_ID" --local-dir "$MODEL_DIR" --max-workers "${HF_DOWNLOAD_WORKERS:-32}"
   touch "$MODEL_DIR/.download-complete"
 fi
